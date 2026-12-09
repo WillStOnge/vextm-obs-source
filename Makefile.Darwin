@@ -12,12 +12,13 @@ SRCS = platform-posix.c \
 OBS_SOURCE := ./obs-studio
 SIMDE_DIR  ?= ./simde
 
+ARCH_FLAGS ?= -arch x86_64 -arch arm64
+
 CC       = clang
 STRIP    = strip -x
-CFLAGS   = -Wall -fPIC -mmacosx-version-min=$(MIN_MACOS)
+CFLAGS   = -Wall -fPIC $(ARCH_FLAGS) -mmacosx-version-min=$(MIN_MACOS)
 INCLUDES = -I. -I$(OBS_SOURCE)/libobs -I$(SIMDE_DIR)
-LDFLAGS  = -dynamiclib -undefined dynamic_lookup -mmacosx-version-min=$(MIN_MACOS)
-# Add -arch x86_64 / -arch arm64 to CFLAGS and LDFLAGS if you need a specific target
+LDFLAGS  = -dynamiclib -undefined dynamic_lookup $(ARCH_FLAGS) -mmacosx-version-min=$(MIN_MACOS)
 
 OBJS = $(SRCS:.c=.o)
 
