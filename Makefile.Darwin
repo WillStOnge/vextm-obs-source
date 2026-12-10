@@ -57,20 +57,27 @@ zip: $(BUNDLE)
 	rm -f $(PROJECT).zip
 	ditto -c -k --keepParent $(BUNDLE) $(PROJECT).zip
 
-pkg: $(BUNDLE)
+pkg: $(BUNDLE) distribution.xml.in
 	$(STRIP) $(BUNDLE)/Contents/MacOS/$(PROJECT)
 	codesign --force --deep --sign - $(BUNDLE)
-	rm -rf pkgroot
+	rm -rf pkgroot component.pkg distribution.xml
 	mkdir -p pkgroot
 	cp -R $(BUNDLE) pkgroot/
 	pkgbuild --root pkgroot \
 	         --identifier $(BUNDLE_ID) \
 	         --version $(VERSION) \
-	         --install-location "$(USER_PLUGIN_DIR)" \
-	         $(PROJECT)-$(VERSION).pkg
-	rm -rf pkgroot
+	         --install-location "/Library/Application Support/obs-studio/plugins" \
+	         component.pkg
+	sed -e 's/@PROJECT@/$(PROJECT)/g' \
+	    -e 's/@BUNDLE_ID@/$(BUNDLE_ID)/g' \
+	    -e 's/@VERSION@/$(VERSION)/g' \
+	    distribution.xml.in > distribution.xml
+	productbuild --distribution distribution.xml \
+	             --package-path . \
+	             $(PROJECT)-$(VERSION).pkg
+	rm -rf pkgroot component.pkg distribution.xml
 
 clean:
 	rm -f $(OBJS)
-	rm -rf $(BUNDLE) pkgroot
+	rm -rf $(BUNDLE) pkgroot component.pkg distribution.xml
 	rm -f $(PROJECT).zip $(PROJECT)-*.pkg
