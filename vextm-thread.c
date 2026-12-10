@@ -3,6 +3,8 @@
 #include <obs-module.h>
 #include <util/platform.h>
 #include <pthread.h>
+#include <sys/wait.h>
+#include <errno.h>
 #include "platform.h"
 #include "colorbars.h"
 #include "vextm-log.h"
@@ -60,6 +62,7 @@ void* vextm_source_thread(void* arg) {
 
     int idle_count = 0;
     int frame_count = 0;
+    int child_checked = 0;
     while(true) {
         // Wait for semaphore to be singalled indicating a new frame is
         // available in shared memory.  Set maximum wait time so the OBS frame
@@ -71,6 +74,23 @@ void* vextm_source_thread(void* arg) {
             idle_count = 0;
         } else {
             idle_count++;
+
+            if(!child_checked && idle_count >= 20 && context->pid > 0) {
+                child_checked = 1;
+                int status;
+                pid_t r = waitpid(context->pid, &status, WNOHANG);
+                if(r == context->pid) {
+                    if(WIFEXITED(status)) {
+                        warn("display exited with code %d", WEXITSTATUS(status));
+                    } else if(WIFSIGNALED(status)) {
+                        warn("display killed by signal %d", WTERMSIG(status));
+                    }
+                } else if(r == 0) {
+                    warn("display pid %d is still running, but no frames", (int)context->pid);
+                } else {
+                    warn("waitpid failed: %d", errno);
+                }
+            }
         }
 
         // If we haven't received a frame in a long time, go to color bars to

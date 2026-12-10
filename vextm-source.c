@@ -15,6 +15,9 @@ char* display_default_args[] = {"--tmdisplay"};
 #elif __linux__
 char* display_cmd = "flatpak";
 char* display_default_args[] = {"flatpak", "run", "-p", "com.dwabtech.TM", "--tmdisplay"};
+#elif __APPLE__
+char* display_cmd = "/Applications/VEX Tournament Manager.app/Contents/MacOS/TM";
+char* display_default_args[] = {"/Applications/VEX Tournament Manager.app/Contents/MacOS/TM", "--tmdisplay"};
 #else
 #error Unsupported platform
 #endif

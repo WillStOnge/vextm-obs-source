@@ -1,3 +1,6 @@
 [submodule "obs-studio"]
 	path = obs-studio
 	url = https://github.com/obsproject/obs-studio.git
+[submodule "simde"]
+	path = simde
+	url = https://github.com/simd-everywhere/simde
