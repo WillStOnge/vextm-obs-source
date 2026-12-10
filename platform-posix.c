@@ -2,6 +2,7 @@
 #include <sys/mman.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <sys/stat.h>
 #include <signal.h>
 #include <errno.h>
 #include <spawn.h>
